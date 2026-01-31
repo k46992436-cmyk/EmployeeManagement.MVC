@@ -16,7 +16,27 @@
 <p>
     <a asp-action="Create">Create New</a>
 </p>
-<table class="table">
+
+<form asp-action="Index" method="get" class="row mb-3">
+    <div class="col-md-4">
+        <input type="text" name="searchString"
+               value="@Context.Request.Query["searchString"]"
+               class="form-control"
+               placeholder="Search by name, email, designation..." />
+    </div>
+    <div class="col-md-2">
+        <button type="submit" class="btn btn-primary w-100">Search</button>
+    </div>
+    <div class="col-md-2">
+        <a asp-action="Create" class="btn btn-success w-100">+ Add Employee</a>
+    </div>
+</form>
+
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        <table class="table table-bordered table-hover">
+
     <thead>
         <tr>
             <th>
@@ -58,3 +78,6 @@
 }
     </tbody>
 </table>
+    </div>
+</div>
+
