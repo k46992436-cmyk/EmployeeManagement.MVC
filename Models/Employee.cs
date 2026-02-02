@@ -1,24 +1,26 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace EmployeeManagement.MVC.Models
 {
     public class Employee
     {
-        public int Id { get; set; }
+        [Key]
+        public int EmployeeId { get; set; }
 
-        [Required(ErrorMessage = "Name is required")]
-        [StringLength(100)]
-        public string Name { get; set; }
+        [Required]
+        public string Name { get; set; } = string.Empty;
 
-        [Required(ErrorMessage = "Email is required")]
-        [EmailAddress(ErrorMessage = "Enter a valid email")]
-        public string Email { get; set; }
+        [Required]
+        public string Email { get; set; } = string.Empty;
 
-        [Required(ErrorMessage = "Designation is required")]
-        public string Designation { get; set; }
+        [Required]
+        public int DesignationId { get; set; }
 
-        [Required(ErrorMessage = "Salary is required")]
-        [Range(1, 1000000, ErrorMessage = "Salary must be greater than 0")]
+        [Column(TypeName = "decimal(18,2)")]
         public decimal Salary { get; set; }
+
+        public Designation? Designation { get; set; }
+
     }
 }

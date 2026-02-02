@@ -15,6 +15,7 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
 // 🔥 STEP 4 — YAHIN ADD KARNA HAI (Build se pehle)
 builder.Services.AddScoped<IEmployeeService, EmployeeService>();
 
+
 var app = builder.Build();
 
 // 🔹 Middleware pipeline
