@@ -1,10 +1,13 @@
-﻿namespace EmployeeManagement.MVC.Models
+﻿using System.ComponentModel.DataAnnotations;
+
+namespace EmployeeManagement.MVC.Models
 {
     public class Designation
     {
+        [Key]
         public int DesignationId { get; set; }
-        public string Name { get; set; } = string.Empty;
 
-        public ICollection<Employee> Employees { get; set; } = new List<Employee>();
+        [Required]
+        public string Title { get; set; } = string.Empty;
     }
 }

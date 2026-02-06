@@ -1,83 +1,50 @@
-﻿@if (TempData["Success"] != null)
-{
-    <div class="alert alert-success">
-        @TempData["Success"]
-    </div>
-}
-
-@model IEnumerable<EmployeeManagement.MVC.Models.Employee>
+﻿@model IEnumerable<EmployeeManagement.MVC.Models.Employee>
 
 @{
-    ViewData["Title"] = "Index";
+    ViewData["Title"] = "Employees";
 }
 
-<h1>Index</h1>
+<h2>Employees</h2>
 
-<p>
-    <a asp-action="Create">Create New</a>
-</p>
+@if (User.IsInRole("Admin"))
+{
+    <p>
+        <a asp-action="Create" class="btn btn-success">+ Add Employee</a>
+    </p>
+}
 
-<form asp-action="Index" method="get" class="row mb-3">
-    <div class="col-md-4">
-        <input type="text" name="searchString"
-               value="@Context.Request.Query["searchString"]"
-               class="form-control"
-               placeholder="Search by name, email, designation..." />
-    </div>
-    <div class="col-md-2">
-        <button type="submit" class="btn btn-primary w-100">Search</button>
-    </div>
-    <div class="col-md-2">
-        <a asp-action="Create" class="btn btn-success w-100">+ Add Employee</a>
-    </div>
-</form>
-
-
-<div class="card shadow-sm">
-    <div class="card-body">
-        <table class="table table-bordered table-hover">
-
+<table class="table table-borde0red">
     <thead>
         <tr>
-            <th>
-                @Html.DisplayNameFor(model => model.Name)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Email)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Designation)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Salary)
-            </th>
-            <th></th>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Designation</th>
+            <th>Salary</th>
+            <th>Actions</th>
         </tr>
     </thead>
     <tbody>
-@foreach (var item in Model) {
-        <tr>
-            <td>
-                @Html.DisplayFor(modelItem => item.Name)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.Email)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.Designation)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.Salary)
-            </td>
-            <td>
-                            <a asp-action="Edit" asp-route-id="@item.EmployeeId">Edit</a> |
-                            <a asp-action="Details" asp-route-id="@item.EmployeeId">Details</a> |
-                            <a asp-action="Delete" asp-route-id="@item.EmployeeId">Delete</a>
-            </td>
-        </tr>
-}
+        @foreach (var emp in Model)
+        {
+            <tr>
+                <td>@emp.Name</td>
+                <td>@emp.Email</td>
+                <td>@emp.Designation?.Title</td>
+                <td>@emp.Salary</td>
+                <td>
+                    <a asp-action="Details" asp-route-id="@emp.EmployeeId"
+                       class="btn btn-sm btn-info">Details</a>
+
+                    @if (User.IsInRole("Admin"))
+                    {
+                        <a asp-action="Edit" asp-route-id="@emp.EmployeeId"
+                           class="btn btn-sm btn-primary">Edit</a>
+
+                        <a asp-action="Delete" asp-route-id="@emp.EmployeeId"
+                           class="btn btn-sm btn-danger">Delete</a>
+                    }
+                </td>
+            </tr>
+        }
     </tbody>
 </table>
-    </div>
-</div>
-

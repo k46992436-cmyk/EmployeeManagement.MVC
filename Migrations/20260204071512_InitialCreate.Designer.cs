@@ -11,8 +11,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace EmployeeManagement.MVC.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20260202101708_InitialClean")]
-    partial class InitialClean
+    [Migration("20260204071512_InitialCreate")]
+    partial class InitialCreate
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -32,7 +32,7 @@ namespace EmployeeManagement.MVC.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("DesignationId"));
 
-                    b.Property<string>("Name")
+                    b.Property<string>("Title")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
@@ -48,6 +48,10 @@ namespace EmployeeManagement.MVC.Migrations
                         .HasColumnType("int");
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("EmployeeId"));
+
+                    b.Property<string>("Department")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<int>("DesignationId")
                         .HasColumnType("int");
@@ -73,17 +77,12 @@ namespace EmployeeManagement.MVC.Migrations
             modelBuilder.Entity("EmployeeManagement.MVC.Models.Employee", b =>
                 {
                     b.HasOne("EmployeeManagement.MVC.Models.Designation", "Designation")
-                        .WithMany("Employees")
+                        .WithMany()
                         .HasForeignKey("DesignationId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.Navigation("Designation");
-                });
-
-            modelBuilder.Entity("EmployeeManagement.MVC.Models.Designation", b =>
-                {
-                    b.Navigation("Employees");
                 });
 #pragma warning restore 612, 618
         }

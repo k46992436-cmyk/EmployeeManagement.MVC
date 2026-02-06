@@ -12,12 +12,12 @@ namespace EmployeeManagement.MVC.Services.Base
         public BaseService(ApplicationDbContext context)
         {
             _context = context;
-            _dbSet = context.Set<T>();
+            _dbSet = _context.Set<T>();
         }
 
         public IEnumerable<T> GetAll()
         {
-            return _dbSet.ToList();
+            return _dbSet.AsNoTracking().ToList();
         }
 
         public T? GetById(int id)
@@ -33,7 +33,8 @@ namespace EmployeeManagement.MVC.Services.Base
 
         public void Update(T entity)
         {
-            _dbSet.Update(entity);
+            _dbSet.Attach(entity);
+            _context.Entry(entity).State = EntityState.Modified;
             _context.SaveChanges();
         }
 

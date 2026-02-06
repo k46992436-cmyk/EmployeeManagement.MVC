@@ -1,55 +1,65 @@
 ﻿@model EmployeeManagement.MVC.Models.Employee
 
 @{
-    ViewData["Title"] = "Edit";
+    ViewData["Title"] = "Edit Employee";
 }
 
-<h1>Edit</h1>
+<h2>Edit Employee</h2>
 
-<h4>Employee</h4>
-<hr />
-<div class="row">
-    <div class="col-md-4">
-        <form asp-action="Edit">
-            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-            <input type="hidden" asp-for="EmployeeId" />
-            <div class="form-group">
-                <label asp-for="Name" class="control-label"></label>
-                <input asp-for="Name" class="form-control" />
-                <span asp-validation-for="Name" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="Email" class="control-label"></label>
-                <input asp-for="Email" class="form-control" />
-                <span asp-validation-for="Email" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="DesignationId" class="control-label"></label>
+<form id="editEmployeeForm">
+    <input type="hidden" id="EmployeeId" value="@Model.EmployeeId" />
 
-                <select asp-for="DesignationId"
-                        asp-items="ViewBag.Designations"
-                        class="form-control">
-                </select>
-
-                <span asp-validation-for="DesignationId" class="text-danger"></span>
-            </div>
-
-            <div class="form-group">
-                <label asp-for="Salary" class="control-label"></label>
-                <input asp-for="Salary" class="form-control" />
-                <span asp-validation-for="Salary" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <input type="submit" value="Save" class="btn btn-primary" />
-            </div>
-        </form>
+    <div class="mb-2">
+        <label>Name</label>
+        <input type="text" id="Name" class="form-control" value="@Model.Name" />
     </div>
-</div>
 
-<div>
-    <a asp-action="Index">Back to List</a>
-</div>
+    <div class="mb-2">
+        <label>Email</label>
+        <input type="email" id="Email" class="form-control" value="@Model.Email" />
+    </div>
+
+    <div class="mb-2">
+        <label>Designation</label>
+        <select asp-for="DesignationId"
+                id="DesignationId"
+                class="form-control"
+                asp-items="ViewBag.Designations">
+            <option value="">-- Select --</option>
+        </select>
+    </div>
+
+    <div class="mb-2">
+        <label>Salary</label>
+        <input type="number" id="Salary" class="form-control" value="@Model.Salary" />
+    </div>
+
+    <button type="submit" class="btn btn-primary">Update</button>
+    <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+</form>
 
 @section Scripts {
-    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    <script type="module">
+        import { updateEmployee } from '/js/employeeService.js';
+
+        document.getElementById("editEmployeeForm").addEventListener("submit", async (e) => {
+            e.preventDefault();
+
+            const employee = {
+                employeeId: parseInt(document.getElementById("EmployeeId").value),
+                name: document.getElementById("Name").value,
+                email: document.getElementById("Email").value,
+                designationId: parseInt(document.getElementById("DesignationId").value),
+                salary: parseFloat(document.getElementById("Salary").value)
+            };
+
+            try {
+                await updateEmployee(employee.employeeId, employee);
+                window.location.href = "@Url.Action("Index", "Employees")";
+            } catch {
+                alert("Update failed");
+                window.location.href = "@Url.Action("Index", "Employees")";
+            }
+        });
+    </script>
 }

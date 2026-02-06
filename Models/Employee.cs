@@ -1,5 +1,5 @@
-﻿using System.ComponentModel.DataAnnotations;
-using System.ComponentModel.DataAnnotations.Schema;
+﻿using EmployeeManagement.MVC.Models;
+using System.ComponentModel.DataAnnotations;
 
 namespace EmployeeManagement.MVC.Models
 {
@@ -11,16 +11,19 @@ namespace EmployeeManagement.MVC.Models
         [Required]
         public string Name { get; set; } = string.Empty;
 
-        [Required]
+        [Required, EmailAddress]
         public string Email { get; set; } = string.Empty;
+
+        [Required]
+        public decimal Salary { get; set; }
+
+        public string Department { get; set; } = string.Empty;
+
 
         [Required]
         public int DesignationId { get; set; }
 
-        [Column(TypeName = "decimal(18,2)")]
-        public decimal Salary { get; set; }
-
         public Designation? Designation { get; set; }
-
     }
 }
+

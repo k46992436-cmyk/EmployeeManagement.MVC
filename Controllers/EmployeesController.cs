@@ -1,11 +1,14 @@
-﻿using EmployeeManagement.MVC.Models;
-using EmployeeManagement.MVC.Services;
+﻿using EmployeeManagement.MVC.Data;
+using EmployeeManagement.MVC.Models;
+using EmployeeManagement.MVC.Services.Interfaces;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
-using EmployeeManagement.MVC.Data;
+using Microsoft.EntityFrameworkCore;
 
 namespace EmployeeManagement.MVC.Controllers
 {
+    [Authorize]
     public class EmployeesController : Controller
     {
         private readonly IEmployeeService _employeeService;
@@ -19,104 +22,109 @@ namespace EmployeeManagement.MVC.Controllers
             _context = context;
         }
 
+        // 🔹 Anyone logged-in can view
         public IActionResult Index()
         {
-            return View(_employeeService.GetAll());
+            var employees = _context.Employees
+                .Include(e => e.Designation)
+                .ToList();
+
+            return View(employees);
         }
 
         public IActionResult Details(int id)
         {
-            var emp = _employeeService.GetById(id);
-            if (emp == null) return NotFound();
-            return View(emp);
+            var employee = _context.Employees
+                .Include(e => e.Designation)
+                .FirstOrDefault(e => e.EmployeeId == id);
+
+            if (employee == null)
+                return NotFound();
+
+            return View(employee);
         }
 
-        // 🔹 UPDATED
-        [HttpGet
-            ]
+        // 🔹 ADMIN ONLY
+        [Authorize(Roles = "Admin")]
         public IActionResult Create()
         {
-            ViewBag.Designations = new SelectList(
-                _employeeService.GetDesignations(),
-                "DesignationId",
-                "Name"
-            );
-
+            LoadDesignations();
             return View();
         }
 
-
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [Authorize(Roles = "Admin")]
         public IActionResult Create(Employee employee)
         {
             if (!ModelState.IsValid)
             {
-                foreach (var error in ModelState)
-                {
-                    foreach (var subError in error.Value.Errors)
-                    {
-                        Console.WriteLine($"{error.Key}: {subError.ErrorMessage}");
-                    }
-                }
-
-                ViewBag.Designations = new SelectList(
-                    _employeeService.GetDesignations(),
-                    "DesignationId",
-                    "Name"
-                );
-
+                LoadDesignations(employee.DesignationId);
                 return View(employee);
             }
 
             _employeeService.Create(employee);
-            TempData["Success"] = "Employee created successfully!";
             return RedirectToAction(nameof(Index));
-
         }
 
-
-        [HttpGet]
+        // 🔹 ADMIN ONLY
+        [Authorize(Roles = "Admin")]
         public IActionResult Edit(int id)
         {
             var employee = _employeeService.GetById(id);
             if (employee == null)
                 return NotFound();
 
-            ViewBag.Designations = new SelectList(
-                _employeeService.GetDesignations(),
-                "DesignationId",
-                "Name",
-                employee.DesignationId
-            );
-
+            LoadDesignations(employee.DesignationId);
             return View(employee);
         }
-
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
+        [Authorize(Roles = "Admin")]
         public IActionResult Edit(Employee employee)
         {
-            if (ModelState.IsValid)
+            if (!ModelState.IsValid)
             {
-                _employeeService.Update(employee);
-                return RedirectToAction(nameof(Index));
+                LoadDesignations(employee.DesignationId);
+                return View(employee);
             }
+
+            _employeeService.Update(employee);
+            return RedirectToAction(nameof(Index));
+        }
+
+        // 🔹 ADMIN ONLY
+        [Authorize(Roles = "Admin")]
+        public IActionResult Delete(int id)
+        {
+            var employee = _context.Employees
+                .Include(e => e.Designation)
+                .FirstOrDefault(e => e.EmployeeId == id);
+
+            if (employee == null)
+                return NotFound();
+
             return View(employee);
         }
 
-        public IActionResult Delete(int id)
-        {
-            var emp = _employeeService.GetById(id);
-            if (emp == null) return NotFound();
-            return View(emp);
-        }
-
-        [HttpPost, ActionName("Delete")]
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        [Authorize(Roles = "Admin")]
         public IActionResult DeleteConfirmed(int id)
         {
             _employeeService.Delete(id);
             return RedirectToAction(nameof(Index));
+        }
+
+        private void LoadDesignations(int? selectedId = null)
+        {
+            ViewBag.Designations = new SelectList(
+                _context.Designations.ToList(),
+                "DesignationId",
+                "Title",
+                selectedId
+            );
         }
     }
 }
