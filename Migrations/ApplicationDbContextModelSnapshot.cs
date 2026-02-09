@@ -87,6 +87,23 @@ namespace EmployeeManagement.MVC.Migrations
                     b.ToTable("AspNetUsers", (string)null);
                 });
 
+            modelBuilder.Entity("EmployeeManagement.MVC.Models.Department", b =>
+                {
+                    b.Property<int>("DepartmentId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("DepartmentId"));
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("DepartmentId");
+
+                    b.ToTable("Departments");
+                });
+
             modelBuilder.Entity("EmployeeManagement.MVC.Models.Designation", b =>
                 {
                     b.Property<int>("DesignationId")
@@ -112,9 +129,8 @@ namespace EmployeeManagement.MVC.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("EmployeeId"));
 
-                    b.Property<string>("Department")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<int>("DepartmentId")
+                        .HasColumnType("int");
 
                     b.Property<int>("DesignationId")
                         .HasColumnType("int");
@@ -131,6 +147,8 @@ namespace EmployeeManagement.MVC.Migrations
                         .HasColumnType("decimal(18,2)");
 
                     b.HasKey("EmployeeId");
+
+                    b.HasIndex("DepartmentId");
 
                     b.HasIndex("DesignationId");
 
@@ -272,11 +290,19 @@ namespace EmployeeManagement.MVC.Migrations
 
             modelBuilder.Entity("EmployeeManagement.MVC.Models.Employee", b =>
                 {
+                    b.HasOne("EmployeeManagement.MVC.Models.Department", "Department")
+                        .WithMany()
+                        .HasForeignKey("DepartmentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
                     b.HasOne("EmployeeManagement.MVC.Models.Designation", "Designation")
                         .WithMany()
                         .HasForeignKey("DesignationId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("Department");
 
                     b.Navigation("Designation");
                 });

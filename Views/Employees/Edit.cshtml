@@ -1,65 +1,48 @@
 ﻿@model EmployeeManagement.MVC.Models.Employee
-
 @{
     ViewData["Title"] = "Edit Employee";
 }
 
 <h2>Edit Employee</h2>
 
-<form id="editEmployeeForm">
-    <input type="hidden" id="EmployeeId" value="@Model.EmployeeId" />
+<form asp-action="Edit" method="post">
+    @Html.AntiForgeryToken()
+    <input type="hidden" asp-for="EmployeeId" />
 
     <div class="mb-2">
         <label>Name</label>
-        <input type="text" id="Name" class="form-control" value="@Model.Name" />
+        <input asp-for="Name" class="form-control" />
+        <span asp-validation-for="Name" class="text-danger"></span>
     </div>
 
     <div class="mb-2">
         <label>Email</label>
-        <input type="email" id="Email" class="form-control" value="@Model.Email" />
+        <input asp-for="Email" class="form-control" />
+        <span asp-validation-for="Email" class="text-danger"></span>
     </div>
 
     <div class="mb-2">
         <label>Designation</label>
-        <select asp-for="DesignationId"
-                id="DesignationId"
-                class="form-control"
-                asp-items="ViewBag.Designations">
+        <select asp-for="DesignationId" class="form-control" asp-items="ViewBag.Designations">
             <option value="">-- Select --</option>
         </select>
+        <span asp-validation-for="DesignationId" class="text-danger"></span>
+    </div>
+
+    <div class="mb-2">
+        <label>Department</label>
+        <select asp-for="DepartmentId" class="form-control" asp-items="ViewBag.Departments">
+            <option value="">-- Select --</option>
+        </select>
+        <span asp-validation-for="DepartmentId" class="text-danger"></span>
     </div>
 
     <div class="mb-2">
         <label>Salary</label>
-        <input type="number" id="Salary" class="form-control" value="@Model.Salary" />
+        <input asp-for="Salary" class="form-control" />
+        <span asp-validation-for="Salary" class="text-danger"></span>
     </div>
 
     <button type="submit" class="btn btn-primary">Update</button>
     <a asp-action="Index" class="btn btn-secondary">Cancel</a>
 </form>
-
-@section Scripts {
-    <script type="module">
-        import { updateEmployee } from '/js/employeeService.js';
-
-        document.getElementById("editEmployeeForm").addEventListener("submit", async (e) => {
-            e.preventDefault();
-
-            const employee = {
-                employeeId: parseInt(document.getElementById("EmployeeId").value),
-                name: document.getElementById("Name").value,
-                email: document.getElementById("Email").value,
-                designationId: parseInt(document.getElementById("DesignationId").value),
-                salary: parseFloat(document.getElementById("Salary").value)
-            };
-
-            try {
-                await updateEmployee(employee.employeeId, employee);
-                window.location.href = "@Url.Action("Index", "Employees")";
-            } catch {
-                alert("Update failed");
-                window.location.href = "@Url.Action("Index", "Employees")";
-            }
-        });
-    </script>
-}

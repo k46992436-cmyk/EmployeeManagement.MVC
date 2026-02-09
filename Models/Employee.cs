@@ -17,13 +17,16 @@ namespace EmployeeManagement.MVC.Models
         [Required]
         public decimal Salary { get; set; }
 
-        public string Department { get; set; } = string.Empty;
-
-
+        // Designation
         [Required]
         public int DesignationId { get; set; }
-
         public Designation? Designation { get; set; }
+
+        // Department
+        [Required]
+        public int DepartmentId { get; set; }
+        public Department? Department { get; set; }
     }
+
 }
 

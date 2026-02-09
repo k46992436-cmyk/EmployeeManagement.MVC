@@ -27,6 +27,7 @@ namespace EmployeeManagement.MVC.Controllers
         {
             var employees = _context.Employees
                 .Include(e => e.Designation)
+                .Include(e => e.Department) // Department include
                 .ToList();
 
             return View(employees);
@@ -36,10 +37,10 @@ namespace EmployeeManagement.MVC.Controllers
         {
             var employee = _context.Employees
                 .Include(e => e.Designation)
+                .Include(e => e.Department) // Department include
                 .FirstOrDefault(e => e.EmployeeId == id);
 
-            if (employee == null)
-                return NotFound();
+            if (employee == null) return NotFound();
 
             return View(employee);
         }
@@ -49,6 +50,7 @@ namespace EmployeeManagement.MVC.Controllers
         public IActionResult Create()
         {
             LoadDesignations();
+            LoadDepartments(); // Department dropdown
             return View();
         }
 
@@ -60,6 +62,7 @@ namespace EmployeeManagement.MVC.Controllers
             if (!ModelState.IsValid)
             {
                 LoadDesignations(employee.DesignationId);
+                LoadDepartments(employee.DepartmentId);
                 return View(employee);
             }
 
@@ -72,10 +75,10 @@ namespace EmployeeManagement.MVC.Controllers
         public IActionResult Edit(int id)
         {
             var employee = _employeeService.GetById(id);
-            if (employee == null)
-                return NotFound();
+            if (employee == null) return NotFound();
 
             LoadDesignations(employee.DesignationId);
+            LoadDepartments(employee.DepartmentId);
             return View(employee);
         }
 
@@ -87,6 +90,7 @@ namespace EmployeeManagement.MVC.Controllers
             if (!ModelState.IsValid)
             {
                 LoadDesignations(employee.DesignationId);
+                LoadDepartments(employee.DepartmentId);
                 return View(employee);
             }
 
@@ -100,10 +104,10 @@ namespace EmployeeManagement.MVC.Controllers
         {
             var employee = _context.Employees
                 .Include(e => e.Designation)
+                .Include(e => e.Department) // Department include
                 .FirstOrDefault(e => e.EmployeeId == id);
 
-            if (employee == null)
-                return NotFound();
+            if (employee == null) return NotFound();
 
             return View(employee);
         }
@@ -117,12 +121,23 @@ namespace EmployeeManagement.MVC.Controllers
             return RedirectToAction(nameof(Index));
         }
 
+        // Helper methods
         private void LoadDesignations(int? selectedId = null)
         {
             ViewBag.Designations = new SelectList(
                 _context.Designations.ToList(),
                 "DesignationId",
                 "Title",
+                selectedId
+            );
+        }
+
+        private void LoadDepartments(int? selectedId = null)
+        {
+            ViewBag.Departments = new SelectList(
+                _context.Departments.ToList(),
+                "DepartmentId",
+                "Name",
                 selectedId
             );
         }

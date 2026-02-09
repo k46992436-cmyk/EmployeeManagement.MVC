@@ -34,6 +34,9 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.AccessDeniedPath = "/Account/AccessDenied";
 });
 
+// DI for DepartmentService
+builder.Services.AddScoped<DepartmentService>();
+
 
 // DI for services
 builder.Services.AddScoped<IEmployeeService, EmployeeService>();

@@ -1,5 +1,4 @@
 ﻿@model EmployeeManagement.MVC.Models.Employee
-
 @{
     ViewData["Title"] = "Employee Details";
 }
@@ -10,6 +9,7 @@
     <p><b>Name:</b> @Model.Name</p>
     <p><b>Email:</b> @Model.Email</p>
     <p><b>Designation:</b> @Model.Designation?.Title</p>
+    <p><b>Department:</b> @Model.Department?.Name</p>
     <p><b>Salary:</b> @Model.Salary</p>
 </div>
 

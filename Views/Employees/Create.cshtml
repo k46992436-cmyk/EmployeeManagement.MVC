@@ -1,5 +1,4 @@
 ﻿@model EmployeeManagement.MVC.Models.Employee
-
 @{
     ViewData["Title"] = "Create Employee";
 }
@@ -23,23 +22,24 @@
 
     <div class="mb-2">
         <label>Designation</label>
-        <select asp-for="DesignationId"
-                class="form-control"
-                asp-items="ViewBag.Designations">
+        <select asp-for="DesignationId" class="form-control" asp-items="ViewBag.Designations">
             <option value="">-- Select --</option>
         </select>
         <span asp-validation-for="DesignationId" class="text-danger"></span>
     </div>
 
     <div class="mb-2">
-        <label>Salary</label>
-        <input asp-for="Salary" class="form-control" />
-        <span asp-validation-for="Salary" class="text-danger"></span>
+        <label>Department</label>
+        <select asp-for="DepartmentId" class="form-control" asp-items="ViewBag.Departments">
+            <option value="">-- Select --</option>
+        </select>
+        <span asp-validation-for="DepartmentId" class="text-danger"></span>
     </div>
 
     <div class="mb-2">
-        <label>Department</label>
-        <input asp-for="Department" class="form-control" />
+        <label>Salary</label>
+        <input asp-for="Salary" class="form-control" />
+        <span asp-validation-for="Salary" class="text-danger"></span>
     </div>
 
     <button type="submit" class="btn btn-success">Create</button>
